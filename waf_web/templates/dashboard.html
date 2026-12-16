@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-block">
+  <div class="section-heading">
+    <div>
+      <h2>Operational summary</h2>
+      <p>All figures are calculated from the local SQLite analysis history.</p>
+    </div>
+    <span class="meta-note" id="lastUpdated">Awaiting data</span>
+  </div>
+
+  <div class="stat-grid">
+    <article class="stat-card stat-card-primary">
+      <div class="stat-label">
+        <span>Total analyzed</span>
+        <span class="stat-index">01</span>
+      </div>
+      <p class="stat-value" id="statTotal">0</p>
+      <p class="stat-detail">Requests and payloads classified</p>
+      <div class="stat-rule"></div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-label">
+        <span>Valid requests</span>
+        <span class="stat-index">02</span>
+      </div>
+      <p class="stat-value" id="statValid">0</p>
+      <p class="stat-detail"><span id="validShare">0%</span> of total traffic</p>
+      <div class="stat-rule"></div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-label">
+        <span>Malicious detected</span>
+        <span class="stat-index">03</span>
+      </div>
+      <p class="stat-value" id="statMalicious">0</p>
+      <p class="stat-detail"><span id="maliciousShare">0%</span> of total traffic</p>
+      <div class="stat-rule stat-rule-strong"></div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-label">
+        <span>Detection rate</span>
+        <span class="stat-index">04</span>
+      </div>
+      <p class="stat-value" id="statRate">0.0<span class="stat-unit">%</span></p>
+      <p class="stat-detail">Malicious / total analyzed</p>
+      <div class="stat-rule"></div>
+    </article>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-heading compact">
+    <div>
+      <h2>Attack categories</h2>
+      <p>Class distribution produced by the LinearSVC classifier.</p>
+    </div>
+  </div>
+  <div class="category-grid">
+    <article class="category-card" data-class="sqli">
+      <div class="category-head"><span class="class-code">SQLi</span><span class="category-rule"></span></div>
+      <p class="category-value" id="countSqli">0</p>
+      <p class="category-name">SQL Injection</p>
+    </article>
+    <article class="category-card" data-class="xss">
+      <div class="category-head"><span class="class-code">XSS</span><span class="category-rule"></span></div>
+      <p class="category-value" id="countXss">0</p>
+      <p class="category-name">Cross-Site Scripting</p>
+    </article>
+    <article class="category-card" data-class="cmdi">
+      <div class="category-head"><span class="class-code">CMDi</span><span class="category-rule"></span></div>
+      <p class="category-value" id="countCmdi">0</p>
+      <p class="category-name">Command Injection</p>
+    </article>
+    <article class="category-card" data-class="path-traversal">
+      <div class="category-head"><span class="class-code">PATH</span><span class="category-rule"></span></div>
+      <p class="category-value" id="countPath">0</p>
+      <p class="category-name">Path Traversal</p>
+    </article>
+  </div>
+</section>
+
+<section class="chart-grid">
+  <article class="card chart-card">
+    <div class="card-heading">
+      <div>
+        <h3>Attack distribution</h3>
+        <p>Malicious classifications only</p>
+      </div>
+      <span class="card-tag">CLASSES</span>
+    </div>
+    <div class="chart-wrap chart-wrap-doughnut">
+      <canvas id="attackChart" aria-label="Attack distribution chart" role="img"></canvas>
+      <div class="empty-state empty-state-overlay" id="attackEmpty" hidden>
+        <span class="empty-glyph" aria-hidden="true">∅</span>
+        <strong>No attacks recorded</strong>
+        <p>Detected malicious requests will populate this chart.</p>
+      </div>
+    </div>
+    <div class="chart-legend" id="attackLegend" aria-hidden="true"></div>
+  </article>
+
+  <article class="card chart-card">
+    <div class="card-heading">
+      <div>
+        <h3>Detection activity</h3>
+        <p>Classifications over the last 14 days</p>
+      </div>
+      <span class="card-tag">14D</span>
+    </div>
+    <div class="chart-wrap chart-wrap-line">
+      <canvas id="activityChart" aria-label="Detection activity chart" role="img"></canvas>
+      <div class="empty-state empty-state-overlay" id="activityEmpty" hidden>
+        <span class="empty-glyph" aria-hidden="true">∅</span>
+        <strong>No activity yet</strong>
+        <p>Run your first analysis to start the activity timeline.</p>
+      </div>
+    </div>
+    <div class="chart-legend chart-legend-inline" id="activityLegend" aria-hidden="true">
+      <span><i class="legend-line legend-line-solid"></i>Total</span>
+      <span><i class="legend-line legend-line-dashed"></i>Malicious</span>
+    </div>
+  </article>
+</section>
+
+<section class="card recent-card">
+  <div class="card-heading">
+    <div>
+      <h3>Recent analyses</h3>
+      <p>Latest model classifications stored on this device</p>
+    </div>
+    <a class="text-link" href="{{ url_for('main.history') }}">
+      View full history
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Time</th>
+          <th scope="col">Input</th>
+          <th scope="col">Source</th>
+          <th scope="col">Classification</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="cell-right">Latency</th>
+        </tr>
+      </thead>
+      <tbody id="recentBody"></tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" id="recentEmpty" hidden>
+    <span class="empty-glyph" aria-hidden="true">∅</span>
+    <strong>No analyses yet</strong>
+    <p>Submit a raw HTTP request or payload in the analyzer to create the first record.</p>
+    <a class="button button-secondary button-compact" href="{{ url_for('main.analyzer') }}">Open analyzer</a>
+  </div>
+
+  <div class="table-loading" id="recentLoading">Loading analysis history…</div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

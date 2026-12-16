@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card history-card">
+  <div class="card-heading history-heading">
+    <div>
+      <h3>Analysis records</h3>
+      <p>Every model prediction is persisted locally in SQLite.</p>
+    </div>
+    <span class="record-count" id="recordCount">0 records</span>
+  </div>
+
+  <form class="filter-bar" id="historyFilters">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input type="search" id="filterSearch" name="q" placeholder="Search original input, model input or class…" autocomplete="off">
+    </div>
+    <label class="select-field">
+      <span>Status</span>
+      <select id="filterStatus" name="status">
+        <option value="">All statuses</option>
+        <option value="VALID">Valid</option>
+        <option value="MALICIOUS">Malicious</option>
+      </select>
+    </label>
+    <label class="select-field">
+      <span>Class</span>
+      <select id="filterClass" name="class">
+        <option value="">All classes</option>
+        <option value="valid">Valid</option>
+        <option value="sqli">SQL Injection</option>
+        <option value="xss">Cross-Site Scripting</option>
+        <option value="cmdi">Command Injection</option>
+        <option value="path-traversal">Path Traversal</option>
+      </select>
+    </label>
+    <div class="filter-actions">
+      <button type="submit" class="button button-primary button-compact">Apply</button>
+      <button type="button" class="button button-ghost button-compact" id="resetFilters">Reset</button>
+    </div>
+  </form>
+
+  <div class="history-summary" id="historySummary" hidden>
+    <span id="historyRange">—</span>
+    <span class="summary-separator"></span>
+    <span id="historyFiltersLabel">No filters</span>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table history-table">
+      <thead>
+        <tr>
+          <th scope="col">Timestamp</th>
+          <th scope="col">Original input</th>
+          <th scope="col">Source</th>
+          <th scope="col">Class</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="cell-right">Latency</th>
+          <th scope="col" class="cell-right"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+  </div>
+
+  <div class="table-loading" id="historyLoading">Loading records…</div>
+
+  <div class="empty-state" id="historyEmpty" hidden>
+    <span class="empty-glyph" aria-hidden="true">∅</span>
+    <strong id="historyEmptyTitle">No analyses yet</strong>
+    <p id="historyEmptyText">Submit a request or payload in the analyzer to create the first history record.</p>
+    <a class="button button-secondary button-compact" href="{{ url_for('main.analyzer') }}">Open analyzer</a>
+  </div>
+
+  <div class="pagination" id="pagination" hidden>
+    <p id="paginationInfo">Page 1 of 1</p>
+    <div class="pagination-actions">
+      <button class="button button-ghost button-compact" type="button" id="prevPage" disabled>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        Previous
+      </button>
+      <button class="button button-ghost button-compact" type="button" id="nextPage" disabled>
+        Next
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<dialog class="detail-dialog" id="detailDialog" aria-labelledby="detailTitle">
+  <div class="dialog-head">
+    <div>
+      <p class="eyebrow">ANALYSIS RECORD</p>
+      <h2 id="detailTitle">Record detail</h2>
+    </div>
+    <button type="button" class="icon-button" id="closeDetail" aria-label="Close details">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="dialog-body" id="detailBody"></div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

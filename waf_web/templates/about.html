@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="about-hero">
+  <div class="about-hero-copy">
+    <p class="eyebrow">ACADEMIC UAS PROJECT</p>
+    <h2>Detection as classification.<br>Not signature matching.</h2>
+    <p>
+      RIK0SEC ML-WAF is a web-based prototype that classifies HTTP request patterns
+      into valid traffic or one of four attack families using a supervised machine
+      learning model trained on labelled request data.
+    </p>
+  </div>
+  <div class="about-hero-panel" aria-hidden="true">
+    <div class="hero-diagram">
+      <span class="diagram-node">HTTP input</span>
+      <i></i>
+      <span class="diagram-node">char TF-IDF</span>
+      <i></i>
+      <span class="diagram-node diagram-node-strong">LinearSVC</span>
+      <i></i>
+      <span class="diagram-node">5 classes</span>
+    </div>
+    <p>LOCAL PIPELINE · NO NETWORK</p>
+  </div>
+</section>
+
+<section class="about-section">
+  <div class="about-section-head">
+    <span class="about-index">01</span>
+    <div>
+      <h2>Project purpose</h2>
+      <p>What this application is designed to demonstrate.</p>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="prose">
+      <p>
+        The project investigates whether a machine learning classifier can distinguish
+        ordinary web request content from common attack payloads. It is an academic
+        detection and classification prototype, not a replacement for a production
+        web application firewall.
+      </p>
+      <p>
+        The application exposes the trained model through a Flask API and a monochrome
+        security console. Users can submit a standalone payload or a complete raw HTTP
+        request, inspect the exact normalized text that reached the model, and review
+        every prediction in a persistent local history.
+      </p>
+    </div>
+    <div class="prose">
+      <p>
+        The model was trained before this web application was built. It is loaded from
+        <code>models/rik0sec_ml_waf_model.joblib</code> when the server starts and is
+        reused for every prediction. The application does not retrain, modify or replace
+        the artifact.
+      </p>
+      <p>
+        No submitted input is executed, evaluated as code, or sent to an external
+        service. Parsing and inference happen entirely on the local machine.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="about-section">
+  <div class="about-section-head">
+    <span class="about-index">02</span>
+    <div>
+      <h2>Machine learning workflow</h2>
+      <p>From labelled patterns to a request-level classification.</p>
+    </div>
+  </div>
+  <div class="workflow-grid">
+    <article class="workflow-card">
+      <span class="workflow-step">STEP 01</span>
+      <h3>Dataset preparation</h3>
+      <p>Labelled request patterns are URL-decoded, lowercased, stripped of line breaks and whitespace-normalized.</p>
+    </article>
+    <article class="workflow-card">
+      <span class="workflow-step">STEP 02</span>
+      <h3>Character TF-IDF</h3>
+      <p>Each pattern is converted into character n-grams from 1 to 3 characters, weighted with TF-IDF.</p>
+    </article>
+    <article class="workflow-card">
+      <span class="workflow-step">STEP 03</span>
+      <h3>LinearSVC training</h3>
+      <p>A linear support vector classifier learns class boundaries with balanced class weights.</p>
+    </article>
+    <article class="workflow-card">
+      <span class="workflow-step">STEP 04</span>
+      <h3>Web inference</h3>
+      <p>Flask extracts request values, normalizes them consistently, and calls the saved pipeline.</p>
+    </article>
+  </div>
+</section>
+
+<section class="about-section">
+  <div class="about-section-head">
+    <span class="about-index">03</span>
+    <div>
+      <h2>Model architecture</h2>
+      <p>Two stages, one saved scikit-learn pipeline.</p>
+    </div>
+  </div>
+  <div class="architecture-grid">
+    <article class="architecture-card">
+      <span class="architecture-kicker">FEATURE EXTRACTION</span>
+      <h3>Character-level TF-IDF</h3>
+      <p>
+        Character n-grams tolerate obfuscation better than word tokens: an encoded
+        quote, broken keyword or unusual delimiter still produces recognizable
+        character sequences. The vectorizer uses n-gram range (1, 3), up to 100,000
+        features and a minimum document frequency of 2.
+      </p>
+      <div class="code-strip">TfidfVectorizer(analyzer="char", ngram_range=(1, 3), max_features=100000, min_df=2)</div>
+    </article>
+    <article class="architecture-card">
+      <span class="architecture-kicker">CLASSIFIER</span>
+      <h3>Linear SVC</h3>
+      <p>
+        LinearSVC finds a linear decision boundary for each class. It is fast for
+        high-dimensional sparse text features and performs well on this dataset.
+        Its decision scores are margins, not calibrated probabilities, so the UI
+        deliberately reports no confidence percentage.
+      </p>
+      <div class="code-strip">LinearSVC(class_weight="balanced", random_state=42)</div>
+    </article>
+  </div>
+</section>
+
+<section class="about-section">
+  <div class="about-section-head">
+    <span class="about-index">04</span>
+    <div>
+      <h2>Supported classes</h2>
+      <p>The model's five output labels.</p>
+    </div>
+  </div>
+  <div class="class-about-grid">
+    <article><span>01</span><h3>valid</h3><p>Ordinary parameter values, paths and body content.</p></article>
+    <article><span>02</span><h3>sqli</h3><p>SQL injection syntax and query manipulation.</p></article>
+    <article><span>03</span><h3>xss</h3><p>Script and event-handler injection patterns.</p></article>
+    <article><span>04</span><h3>cmdi</h3><p>Operating-system command injection patterns.</p></article>
+    <article><span>05</span><h3>path-traversal</h3><p>Directory traversal and sensitive path access patterns.</p></article>
+  </div>
+</section>
+
+<section class="about-section">
+  <div class="about-section-head">
+    <span class="about-index">05</span>
+    <div>
+      <h2>Dataset and limitations</h2>
+      <p>Context needed to interpret the evaluation numbers correctly.</p>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="prose">
+      <h3>Dataset source</h3>
+      <p>
+        The training data was assembled from public web-security datasets available in
+        the project reference directory: the ECML/PKDD HTTP request dataset, a labelled
+        HTTP-parameter dataset, and an XSS sentence dataset. The cleaned patterns were
+        merged into a single labelled corpus before training.
+      </p>
+      <h3>Model input representation</h3>
+      <p>
+        The classifier was trained on individual cleaned patterns, not on complete
+        wire-format HTTP messages. This application therefore parses raw requests and
+        classifies path, query and body values individually. Header values are excluded
+        from model features.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Prototype limitations</h3>
+      <ul class="limitation-list">
+        <li>This is not an inline WAF and does not block live network traffic.</li>
+        <li>Detection quality depends on the coverage and balance of the training data.</li>
+        <li>LinearSVC provides class labels and margins, not calibrated probabilities.</li>
+        <li>Per-class metrics and a confusion matrix have not been exported.</li>
+        <li>Novel obfuscation, multilingual payloads and multipart bodies may be misclassified.</li>
+        <li>Analysis history is local to this installation and is not tamper-proof.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="boundary-note">
+  <div class="boundary-code">SCOPE</div>
+  <div>
+    <h2>Detection prototype, not production enforcement.</h2>
+    <p>
+      RIK0SEC ML-WAF classifies requests for research and demonstration. It does not
+      sit inline with a web server, terminate connections, sanitize requests or replace
+      established security controls.
+    </p>
+    <a class="text-link" href="{{ url_for('main.performance') }}">
+      Review exported model metrics
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</section>
+{% endblock %}

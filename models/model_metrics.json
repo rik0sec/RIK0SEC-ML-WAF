@@ -1,0 +1,17 @@
+{
+    "model": "LinearSVC",
+    "feature_extraction": "Character-level TF-IDF",
+    "accuracy": 0.9977821586988664,
+    "precision_macro": 0.9958397388515803,
+    "recall_macro": 0.9946296866240459,
+    "f1_macro": 0.9952290940394339,
+    "training_time_seconds": 19.723694324493408,
+    "classes": [
+        "cmdi",
+        "path-traversal",
+        "sqli",
+        "valid",
+        "xss"
+    ],
+    "random_state": 42
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" width="360" height="80" role="img" aria-label="RIK0SEC ML-WAF">
+  <rect width="360" height="80" fill="#0B0B0C"/>
+  <rect x="14" y="18" width="44" height="44" rx="9" fill="#111113" stroke="#303034"/>
+  <path d="M36 24.5 51 29.2v9.9c0 8-5.3 13.6-15 15.8-9.7-2.2-15-7.8-15-15.8v-9.9L36 24.5Z" fill="none" stroke="#F5F5F5" stroke-width="1.5"/>
+  <path d="m30 46.5 6-13.4 6 13.4M32.6 40.8h6.8" fill="none" stroke="#F5F5F5" stroke-width="1.5" stroke-linecap="square"/>
+  <text x="74" y="43" fill="#F5F5F5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="3.2">RIK0SEC</text>
+  <text x="75" y="59" fill="#A1A1AA" font-family="SFMono-Regular, Consolas, monospace" font-size="10" letter-spacing="2.8">ML-WAF</text>
+  <text x="205" y="49" fill="#71717A" font-family="SFMono-Regular, Consolas, monospace" font-size="8" letter-spacing="1.6">MACHINE LEARNING WEB ATTACK DETECTION</text>
+</svg>

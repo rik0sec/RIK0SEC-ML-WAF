@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="analyzer-layout">
+  <article class="card analyzer-input-card">
+    <div class="card-heading">
+      <div class="heading-with-index">
+        <span class="step-index">01</span>
+        <div>
+          <h3>Input</h3>
+          <p>Nothing is sent to an external service. Parsing and inference are local.</p>
+        </div>
+      </div>
+      <span class="card-tag">ML INFERENCE</span>
+    </div>
+
+    <div class="mode-tabs" role="tablist" aria-label="Input type">
+      <button class="mode-tab is-active" type="button" role="tab" aria-selected="true" data-mode="payload">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/><path d="m13.5 4-3 16"/></svg>
+        Standalone payload
+      </button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="raw">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5h16v13H4z"/><path d="M4 9h16M8 5.5v13"/></svg>
+        Raw HTTP request
+      </button>
+    </div>
+
+    <form id="analyzerForm" autocomplete="off">
+      <label class="field-label" for="analyzerInput" id="inputLabel">Payload</label>
+      <div class="textarea-shell">
+        <textarea id="analyzerInput" name="input" class="code-input" rows="13" spellcheck="false" maxlength="20000"
+          placeholder="id=1 OR 1=1"></textarea>
+        <div class="textarea-footer">
+          <span id="inputHint">Paste one parameter value, query string or payload.</span>
+          <span class="char-count"><span id="charCount">0</span> / 20,000</span>
+        </div>
+      </div>
+
+      <div class="example-block">
+        <div class="example-label">Try a sample</div>
+        <div class="example-chips" id="exampleChips">
+          <button type="button" class="chip" data-example="valid">Valid request</button>
+          <button type="button" class="chip" data-example="sqli">SQL Injection</button>
+          <button type="button" class="chip" data-example="xss">XSS</button>
+          <button type="button" class="chip" data-example="cmdi">Command Injection</button>
+          <button type="button" class="chip" data-example="path">Path Traversal</button>
+          <button type="button" class="chip" data-example="raw-sqli">Raw SQLi request</button>
+          <button type="button" class="chip" data-example="raw-json">Raw JSON body</button>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="button button-ghost" id="clearButton">Clear</button>
+        <button type="submit" class="button button-primary" id="analyzeButton">
+          <span>Analyze input</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <p class="keyboard-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to submit</p>
+    </form>
+
+    <div class="form-alert" id="analyzerError" role="alert" hidden></div>
+  </article>
+
+  <article class="card result-card" id="resultPanel" aria-live="polite">
+    <div class="card-heading">
+      <div class="heading-with-index">
+        <span class="step-index">02</span>
+        <div>
+          <h3>Classification result</h3>
+          <p>Output from the pre-trained scikit-learn pipeline.</p>
+        </div>
+      </div>
+      <span class="card-tag">MODEL</span>
+    </div>
+
+    <div class="result-empty" id="resultEmpty">
+      <div class="scanner-visual" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <i></i>
+      </div>
+      <strong>Awaiting analysis</strong>
+      <p>Submit an input to see the predicted class, extracted model input and processing metadata.</p>
+      <div class="result-empty-meta">
+        <span>5 classes</span>
+        <span>Local inference</span>
+        <span>SQLite history</span>
+      </div>
+    </div>
+
+    <div class="result-content" id="resultContent" hidden>
+      <div class="result-hero">
+        <div>
+          <p class="result-kicker">Classification status</p>
+          <div class="result-status-row">
+            <span class="verdict-badge" id="resultStatusBadge">VALID</span>
+            <span class="result-class" id="resultClass">valid</span>
+          </div>
+          <p class="result-label" id="resultLabel">Valid Request</p>
+        </div>
+        <div class="result-stamp">
+          <span id="resultId">#—</span>
+          <small>history record</small>
+        </div>
+      </div>
+
+      <div class="result-meta-grid">
+        <div class="meta-item">
+          <span>Analyzed at</span>
+          <strong id="resultTimestamp">—</strong>
+        </div>
+        <div class="meta-item">
+          <span>Processing time</span>
+          <strong id="resultLatency">—</strong>
+        </div>
+        <div class="meta-item">
+          <span>Input type</span>
+          <strong id="resultInputType">—</strong>
+        </div>
+        <div class="meta-item">
+          <span>Classifier</span>
+          <strong>LinearSVC</strong>
+        </div>
+      </div>
+
+      <div class="code-block-group">
+        <div class="code-block-head">
+          <span>Actual model input</span>
+          <span class="code-note">normalized</span>
+        </div>
+        <pre class="code-block" id="resultModelInput"></pre>
+      </div>
+
+      <div class="trace-block" id="traceBlock">
+        <div class="trace-head">
+          <span>Extraction trace</span>
+          <span class="trace-count" id="traceCount">0 candidates</span>
+        </div>
+        <div class="trace-list" id="traceList"></div>
+      </div>
+
+      <div class="code-block-group">
+        <div class="code-block-head">
+          <span>Original input</span>
+          <span class="code-note">as submitted</span>
+        </div>
+        <pre class="code-block code-block-muted" id="resultOriginal"></pre>
+      </div>
+
+      <div class="result-disclaimer">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 10.8v5.4M12 7.7v.1"/></svg>
+        <p>
+          This prediction is produced by the trained ML model.
+          LinearSVC does not expose calibrated probabilities, so no confidence percentage is shown.
+          Request headers are not used as features.
+        </p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="explain-grid">
+  <article class="explain-card">
+    <span class="explain-index">A</span>
+    <h3>Local request parsing</h3>
+    <p>Raw requests are split into path, query values and body values. Nothing is transmitted over the network.</p>
+  </article>
+  <article class="explain-card">
+    <span class="explain-index">B</span>
+    <h3>Training-consistent features</h3>
+    <p>Extracted values are URL-decoded, lowercased and whitespace-normalized exactly like the training patterns.</p>
+  </article>
+  <article class="explain-card">
+    <span class="explain-index">C</span>
+    <h3>Real ML classification</h3>
+    <p>A character-level TF-IDF pipeline feeds LinearSVC, the same artifact used for model evaluation.</p>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analyzer.js') }}"></script>
+{% endblock %}

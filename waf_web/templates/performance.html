@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-block">
+  <div class="section-heading">
+    <div>
+      <h2>Exported evaluation summary</h2>
+      <p>Read directly from <code>models/model_metrics.json</code>. No values are estimated.</p>
+    </div>
+    <span class="meta-note" id="metricsUpdated">Loading metrics…</span>
+  </div>
+
+  <div class="metric-grid">
+    <article class="metric-card metric-card-primary">
+      <span class="metric-label">Accuracy</span>
+      <p class="metric-value" id="metAccuracy">—</p>
+      <span class="metric-foot">Overall correct classifications</span>
+      <div class="metric-bar"><i id="barAccuracy"></i></div>
+    </article>
+    <article class="metric-card">
+      <span class="metric-label">Macro precision</span>
+      <p class="metric-value" id="metPrecision">—</p>
+      <span class="metric-foot">Unweighted class average</span>
+      <div class="metric-bar"><i id="barPrecision"></i></div>
+    </article>
+    <article class="metric-card">
+      <span class="metric-label">Macro recall</span>
+      <p class="metric-value" id="metRecall">—</p>
+      <span class="metric-foot">Unweighted class average</span>
+      <div class="metric-bar"><i id="barRecall"></i></div>
+    </article>
+    <article class="metric-card">
+      <span class="metric-label">Macro F1-score</span>
+      <p class="metric-value" id="metF1">—</p>
+      <span class="metric-foot">Harmonic mean of precision & recall</span>
+      <div class="metric-bar"><i id="barF1"></i></div>
+    </article>
+    <article class="metric-card metric-card-time">
+      <span class="metric-label">Training time</span>
+      <p class="metric-value" id="metTraining">—</p>
+      <span class="metric-foot">Pipeline fit duration</span>
+      <div class="metric-time-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="performance-grid">
+  <article class="card chart-card">
+    <div class="card-heading">
+      <div>
+        <h3>Macro evaluation metrics</h3>
+        <p>Values as exported by the training evaluation</p>
+      </div>
+      <span class="card-tag">TEST SET</span>
+    </div>
+    <div class="chart-wrap chart-wrap-bars">
+      <canvas id="metricsChart" aria-label="Model evaluation metrics chart" role="img"></canvas>
+    </div>
+    <p class="chart-caption">The axis is scaled to 0–100%. Hover a bar to see the exact exported value.</p>
+  </article>
+
+  <article class="card model-spec-card">
+    <div class="card-heading">
+      <div>
+        <h3>Model specification</h3>
+        <p>Introspected from the loaded joblib pipeline</p>
+      </div>
+      <span class="card-tag">ARTIFACT</span>
+    </div>
+    <dl class="spec-list">
+      <div><dt>Classifier</dt><dd id="specClassifier">—</dd></div>
+      <div><dt>Feature extractor</dt><dd id="specFeatures">—</dd></div>
+      <div><dt>Analyzer</dt><dd id="specAnalyzer">—</dd></div>
+      <div><dt>N-gram range</dt><dd id="specNgram">—</dd></div>
+      <div><dt>Max features</dt><dd id="specMaxFeatures">—</dd></div>
+      <div><dt>Minimum document frequency</dt><dd id="specMinDf">—</dd></div>
+      <div><dt>Class weight</dt><dd id="specClassWeight">—</dd></div>
+      <div><dt>Random state</dt><dd id="specRandomState">—</dd></div>
+      <div><dt>Artifact</dt><dd class="mono">rik0sec_ml_waf_model.joblib</dd></div>
+    </dl>
+  </article>
+</section>
+
+<section class="performance-lower">
+  <article class="card classes-card">
+    <div class="card-heading">
+      <div>
+        <h3>Supported classes</h3>
+        <p>Five output labels produced by the classifier</p>
+      </div>
+      <span class="card-tag" id="classesCount">5</span>
+    </div>
+    <div class="class-list" id="classList"></div>
+  </article>
+
+  <article class="card evaluation-note">
+    <div class="notice-mark" aria-hidden="true">!</div>
+    <h3>Detailed evaluation not exported</h3>
+    <p>
+      The current <code>model_metrics.json</code> contains aggregate accuracy and macro
+      precision, recall and F1 only. A confusion matrix and per-class metrics have not
+      been exported yet, so this application intentionally does not display them.
+    </p>
+    <p class="note-secondary">No values are fabricated to fill the gap.</p>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/performance.js') }}"></script>
+{% endblock %}
